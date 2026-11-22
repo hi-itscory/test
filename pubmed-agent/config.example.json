@@ -1,0 +1,15 @@
+{
+  "email": "you@university.edu",
+  "ncbi_api_key": "",
+  "proxy_prefix": "https://login.ezproxy.myuniversity.edu/login?url=",
+  "login_url": "https://login.ezproxy.myuniversity.edu/login",
+  "browser_channel": "chrome",
+  "browser_executable": "",
+  "output_dir": "~/Google Drive/My Drive/PubMed PDFs",
+  "drive_upload": false,
+  "drive_folder_name": "PubMed PDFs",
+  "google_client_secret": "~/.pubmed-agent/credentials.json",
+  "delay_seconds": 4,
+  "page_timeout_seconds": 45,
+  "login_wait_seconds": 180
+}

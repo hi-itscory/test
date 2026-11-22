@@ -1,0 +1,5 @@
+requests>=2.31
+playwright>=1.45
+# Only needed if you use "drive_upload": true (Drive API) instead of a Drive for Desktop folder:
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.2
