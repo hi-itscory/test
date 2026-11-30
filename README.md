@@ -1,5 +1,9 @@
 # Family Medicine Board Exam Question Bank
 
+> **Also in this repository:** [`clearwell/`](clearwell/README.md) — a patient-centered health record MVP
+> (labs, medicines, tracking and a reframed problem list, driven by FHIR data). It is a separate app with its own
+> `package.json`; see its README to run it.
+
 A comprehensive, interactive question bank application designed to help medical students and residents prepare for the Family Medicine Board Examination. Built with React, TypeScript, and Vite.
 
 ## Features

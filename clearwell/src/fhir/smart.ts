@@ -29,6 +29,23 @@ interface Pending extends PortalConfig {
 
 const PENDING_KEY = 'clearwell:portal-pending'
 
+/** Session storage can be unavailable (private windows, embedded pages); treat that as "nothing pending". */
+function readPending(): string | null {
+  try {
+    return sessionStorage.getItem(PENDING_KEY)
+  } catch {
+    return null
+  }
+}
+
+function clearPending(): void {
+  try {
+    sessionStorage.removeItem(PENDING_KEY)
+  } catch {
+    // Nothing to clear.
+  }
+}
+
 /** Record types requested. Portals differ in what they release; anything refused is skipped. */
 const RESOURCE_QUERIES: { type: string; query?: string }[] = [
   { type: 'Condition' },
@@ -125,7 +142,11 @@ export async function beginConnect(config: PortalConfig): Promise<void> {
   const state = randomString(16)
   const redirectUri = window.location.origin + window.location.pathname
   const pending: Pending = { ...config, iss, clientId: config.clientId.trim(), verifier, state, tokenEndpoint: endpoints.token_endpoint, redirectUri }
-  sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending))
+  try {
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending))
+  } catch {
+    throw new PortalError('This browser is blocking the storage needed to sign in. Try a regular (non-private) window.')
+  }
 
   const url = new URL(endpoints.authorization_endpoint)
   url.searchParams.set('response_type', 'code')
@@ -142,7 +163,7 @@ export async function beginConnect(config: PortalConfig): Promise<void> {
 /** True when the page has just been reopened by the portal after sign-in. */
 export function isReturningFromPortal(): boolean {
   const params = new URLSearchParams(window.location.search)
-  return (params.has('code') || params.has('error')) && params.has('state') && sessionStorage.getItem(PENDING_KEY) !== null
+  return (params.has('code') || params.has('error')) && params.has('state') && readPending() !== null
 }
 
 function clearReturnParams(): void {
@@ -175,8 +196,8 @@ export interface PortalDownload {
 /** Step 2: back from the portal — swap the code for a token and download the record. */
 export async function completeConnect(): Promise<PortalDownload> {
   const params = new URLSearchParams(window.location.search)
-  const raw = sessionStorage.getItem(PENDING_KEY)
-  sessionStorage.removeItem(PENDING_KEY)
+  const raw = readPending()
+  clearPending()
   clearReturnParams()
   if (!raw) throw new PortalError('That sign-in has expired. Please start again.')
   const pending = JSON.parse(raw) as Pending

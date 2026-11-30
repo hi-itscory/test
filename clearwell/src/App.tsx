@@ -79,7 +79,7 @@ function Screen({ segments }: { segments: string[] }) {
 
 export default function App() {
   const route = useRoute()
-  const { model, user, notice } = useApp()
+  const { model, user, notice, hasSample } = useApp()
   const todo = model.alerts.filter((a) => a.tone === 'do').length
   const initials =
     model.patient?.name
@@ -121,7 +121,9 @@ export default function App() {
             <span className="avatar" aria-hidden="true">{initials}</span>
             <span>
               <strong>{model.patient.name}</strong>
-              {model.age !== undefined && <small>{model.age} years old</small>}
+              <small>
+                {hasSample ? 'Sample record' : model.age !== undefined ? `${model.age} years old` : ''}
+              </small>
             </span>
           </Link>
         )}
@@ -132,6 +134,7 @@ export default function App() {
           <Link to="/" className="brand">
             <BrandMark />
             {APP_NAME}
+            {hasSample && <span className="chip plain lv-accent sample-tag">Sample</span>}
           </Link>
           <div className="topbar-actions">
             <Link to="/alerts" className="icon-btn" aria-label={`For you: ${todo} to do`}>

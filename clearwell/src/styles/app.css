@@ -51,6 +51,14 @@
   --r: 16px;
   --r-l: 22px;
   --tabbar-h: 62px;
+
+  /* Side gutters that also clear a phone's notch or system bar. */
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+
+  /* Keep content clear of the status bar and home indicator when running edge to edge. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -142,6 +150,16 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Paints the strip behind the status bar so nothing scrolls into view above the sticky header. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 25;
+  background: var(--bg);
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -220,10 +238,6 @@ svg {
 
 /* ------------------------------------------------------------------ Shell */
 
-.app {
-  min-height: 100dvh;
-}
-
 .sidebar {
   display: none;
 }
@@ -232,20 +246,24 @@ svg {
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom));
+  padding-block: 0 calc(var(--tabbar-h) + 32px);
+  padding-left: var(--gutter-l);
+  padding-right: var(--gutter-r);
 }
 
 .topbar {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   height: 56px;
-  margin: 0 -16px;
-  padding: 0 16px;
+  margin-left: calc(-1 * var(--gutter-l));
+  margin-right: calc(-1 * var(--gutter-r));
+  padding-left: var(--gutter-l);
+  padding-right: var(--gutter-r);
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -326,8 +344,10 @@ svg {
   z-index: 30;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
@@ -443,7 +463,9 @@ svg {
   }
 
   .main {
-    padding: 0 40px 72px;
+    padding-block: 0 72px;
+    padding-left: max(40px, env(safe-area-inset-left, 0px));
+    padding-right: max(40px, env(safe-area-inset-right, 0px));
   }
 
   .topbar,
@@ -848,8 +870,9 @@ button.card:hover {
 .pills {
   display: flex;
   gap: 8px;
-  margin: 0 -16px;
-  padding: 2px 16px;
+  margin-left: calc(-1 * var(--gutter-l));
+  margin-right: calc(-1 * var(--gutter-r));
+  padding: 2px var(--gutter-r) 2px var(--gutter-l);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1614,6 +1637,7 @@ button.row:hover {
 }
 
 .kv {
+  margin: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 4px 16px;
@@ -2057,4 +2081,10 @@ dialog.sheet::backdrop {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
+}
+
+.sample-tag {
+  margin-left: 2px;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
 }

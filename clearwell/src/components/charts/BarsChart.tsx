@@ -49,8 +49,9 @@ export function BarsChart({ points, goal, format, unit, height = 200, label }: P
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault()
-      const from = active ?? points.length - 1
-      setActive(Math.min(points.length - 1, Math.max(0, from + (e.key === 'ArrowLeft' ? -1 : 1))))
+      // The first key press lands on the newest reading; after that, step through them.
+      if (active === null) setActive(points.length - 1)
+      else setActive(Math.min(points.length - 1, Math.max(0, active + (e.key === 'ArrowLeft' ? -1 : 1))))
     } else if (e.key === 'Escape') {
       setActive(null)
     }

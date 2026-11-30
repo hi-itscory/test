@@ -36,6 +36,8 @@ export function Connect() {
   const [busy, setBusy] = useState(false)
   const [confirmErase, setConfirmErase] = useState(false)
   const onLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+  // A portal sign-in has to take over the whole window, which an embedded page can't do.
+  const embedded = window.self !== window.top
 
   const importText = (text: string, name: string, detail: string) => {
     try {
@@ -146,47 +148,56 @@ export function Connect() {
               You sign in on your health system’s own page and choose what to share — {APP_NAME} never sees your password.
               In the finished app you’ll pick your clinic from a list; this preview takes one portal address at a time.
             </p>
-            <form className="stack" onSubmit={connectPortal}>
-              <div className="field">
-                <label htmlFor="portal-iss">Portal address (FHIR)</label>
-                <input
-                  id="portal-iss"
-                  className="input"
-                  type="url"
-                  inputMode="url"
-                  placeholder="https://…/api/FHIR/R4"
-                  value={portal.iss}
-                  onChange={(e) => setPortal((p) => ({ ...p, iss: e.target.value }))}
-                  required
-                />
+            {embedded ? (
+              <div className="callout">
+                <span>
+                  Portal sign-in opens your health system’s own page, which can’t happen inside an embedded preview. Run
+                  the app on its own to try it — a demo portal is included.
+                </span>
               </div>
-              <div className="field">
-                <label htmlFor="portal-client">App ID</label>
-                <input
-                  id="portal-client"
-                  className="input"
-                  placeholder="Issued when the app is registered"
-                  value={portal.clientId}
-                  onChange={(e) => setPortal((p) => ({ ...p, clientId: e.target.value }))}
-                  required
-                />
-              </div>
-              {portalError && (
-                <p role="alert" className="small" style={{ color: 'var(--urgent-ink)', fontWeight: 600 }}>
-                  {portalError}
-                </p>
-              )}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                <button type="submit" className="btn" disabled={busy}>
-                  {busy ? 'Opening portal…' : 'Connect'}
-                </button>
-                {onLocalhost && (
-                  <button type="button" className="btn outline" onClick={() => setPortal(LOCAL_DEMO)}>
-                    Use the local demo portal
-                  </button>
+            ) : (
+              <form className="stack" onSubmit={connectPortal}>
+                <div className="field">
+                  <label htmlFor="portal-iss">Portal address (FHIR)</label>
+                  <input
+                    id="portal-iss"
+                    className="input"
+                    type="url"
+                    inputMode="url"
+                    placeholder="https://…/api/FHIR/R4"
+                    value={portal.iss}
+                    onChange={(e) => setPortal((p) => ({ ...p, iss: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="portal-client">App ID</label>
+                  <input
+                    id="portal-client"
+                    className="input"
+                    placeholder="Issued when the app is registered"
+                    value={portal.clientId}
+                    onChange={(e) => setPortal((p) => ({ ...p, clientId: e.target.value }))}
+                    required
+                  />
+                </div>
+                {portalError && (
+                  <p role="alert" className="small" style={{ color: 'var(--urgent-ink)', fontWeight: 600 }}>
+                    {portalError}
+                  </p>
                 )}
-              </div>
-            </form>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <button type="submit" className="btn" disabled={busy}>
+                    {busy ? 'Opening portal…' : 'Connect'}
+                  </button>
+                  {onLocalhost && (
+                    <button type="button" className="btn outline" onClick={() => setPortal(LOCAL_DEMO)}>
+                      Use the local demo portal
+                    </button>
+                  )}
+                </div>
+              </form>
+            )}
           </div>
 
           <div className="card stack">

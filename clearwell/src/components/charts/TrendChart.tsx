@@ -40,8 +40,10 @@ export function TrendChart({ points, mode = 'line', band, annotations = [], form
   const layout = useMemo(() => {
     if (width === 0 || points.length === 0) return null
     const xs = points.map((p) => time(p.date))
-    let x0 = Math.min(...xs)
-    let x1 = Math.max(...xs)
+    const firstX = Math.min(...xs)
+    const lastX = Math.max(...xs)
+    let x0 = firstX
+    let x1 = lastX
     if (x0 === x1) {
       x0 -= 20 * DAY
       x1 += 20 * DAY
@@ -107,7 +109,8 @@ export function TrendChart({ points, mode = 'line', band, annotations = [], form
       step,
       tickDecimals,
       notes,
-      xTicks: timeTicks(x0, x1, Math.max(2, Math.floor(plotW / 64))),
+      // Ticks are placed between the first and last reading, not in the padding around them.
+      xTicks: timeTicks(firstX === lastX ? x0 : firstX, firstX === lastX ? x1 : lastX, Math.max(2, Math.floor(plotW / 64))),
       px: points.map((p) => xAt(time(p.date))),
     }
   }, [width, height, points, band, annotations, mode])
@@ -129,8 +132,9 @@ export function TrendChart({ points, mode = 'line', band, annotations = [], form
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault()
-      const from = active ?? points.length - 1
-      setActive(Math.min(points.length - 1, Math.max(0, from + (e.key === 'ArrowLeft' ? -1 : 1))))
+      // The first key press lands on the newest reading; after that, step through them.
+      if (active === null) setActive(points.length - 1)
+      else setActive(Math.min(points.length - 1, Math.max(0, active + (e.key === 'ArrowLeft' ? -1 : 1))))
     } else if (e.key === 'Escape') {
       setActive(null)
     }

@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint .",
-    "mock-ehr": "node scripts/mock-ehr.mjs"
+    "mock-ehr": "vite-node scripts/mock-ehr.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.2.0",
