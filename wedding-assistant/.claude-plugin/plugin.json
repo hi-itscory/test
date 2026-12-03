@@ -1,0 +1,7 @@
+{
+  "name": "wedding-assistant",
+  "version": "0.1.0",
+  "description": "Wedding planning assistant: texts guest reminders through iMessage and organizes and tracks wedding spreadsheets in Google Drive.",
+  "author": { "name": "Cory Johnson" },
+  "keywords": ["wedding", "imessage", "google-drive", "google-sheets", "rsvp", "guest-list"]
+}

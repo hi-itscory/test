@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "wedding-imessage": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/servers/imessage_server.py"]
+    }
+  }
+}
